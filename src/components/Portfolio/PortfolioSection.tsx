@@ -142,19 +142,19 @@ function HoldingCard({ holding }: { holding: PortfolioHolding }) {
       </dl>
 
       <div className="mt-3">
-        <PriceWaveChart history={holding.history} forecast={holding.forecast} />
+        {holding.history.length > 0 ? (
+          <PriceWaveChart history={holding.history} forecast={holding.forecast} />
+        ) : (
+          <p className="rounded-md bg-slate-50 p-3 text-xs text-slate-400">
+            Chưa có dữ liệu sóng giá (đang chờ lần đẩy dữ liệu tiếp theo từ backend).
+          </p>
+        )}
       </div>
     </article>
   );
 }
 
-export function PortfolioSection({
-  holdings,
-  isLive,
-}: {
-  holdings: PortfolioHolding[];
-  isLive: boolean;
-}) {
+export function PortfolioSection({ holdings }: { holdings: PortfolioHolding[] }) {
   return (
     <section aria-labelledby="portfolio-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -166,25 +166,22 @@ export function PortfolioSection({
         </p>
       </div>
 
-      {!isLive && (
-        <div className="flex gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800">
+      {holdings.length === 0 ? (
+        <div className="flex gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-500">
           <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p>
-            Backend chưa có danh mục sở hữu nào (chưa được thêm thủ công phía backend) —
-            đang hiển thị <strong>dữ liệu dự phòng cục bộ</strong> cho 4 mã KBC/SSI/HVN/SHB,
-            giá cập nhật theo giá thị trường thật nhưng sóng giá history/forecast vẫn là
-            tự tổng hợp cho tới khi backend có dữ liệu thật.
-          </p>
+          <p>Backend chưa có danh mục sở hữu nào.</p>
         </div>
+      ) : (
+        <>
+          <PortfolioSummaryCard holdings={holdings} />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {holdings.map((h) => (
+              <HoldingCard key={h.symbol} holding={h} />
+            ))}
+          </div>
+        </>
       )}
-
-      <PortfolioSummaryCard holdings={holdings} />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {holdings.map((h) => (
-          <HoldingCard key={h.symbol} holding={h} />
-        ))}
-      </div>
 
       <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
         <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />

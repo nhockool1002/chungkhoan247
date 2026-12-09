@@ -36,7 +36,6 @@ interface DashboardData {
   news: NewsItem[];
   sourceLabel: string;
   isLive: boolean;
-  portfolioIsLive: boolean;
 }
 
 async function loadFromBackend(): Promise<DashboardData | null> {
@@ -52,14 +51,10 @@ async function loadFromBackend(): Promise<DashboardData | null> {
     fetchNewsLatest(20),
   ]);
 
-  // Backend trả success với holdings: [] khi chưa có mã nào (không có endpoint tạo
-  // holdings — chỉ được thêm thủ công phía backend). Trường hợp đó vẫn fallback về danh
-  // mục cục bộ để không hiện 1 section trống trơn, thay vì chỉ check holdingsRes truthy.
-  const portfolio =
-    holdingsRes && holdingsRes.holdings.length > 0
-      ? holdingsRes.holdings.map(backendHoldingToPortfolioHolding)
-      : generatePortfolio(market);
-  const portfolioIsLive = Boolean(holdingsRes && holdingsRes.holdings.length > 0);
+  // Danh mục sở hữu giờ LUÔN tính từ dữ liệu backend thật (backend đã có holdings thật,
+  // không còn fallback về mock cục bộ nữa — nếu backend rỗng/lỗi thì hiện rỗng, PortfolioSection
+  // tự xử lý trạng thái rỗng, không bịa dữ liệu).
+  const portfolio = holdingsRes ? holdingsRes.holdings.map(backendHoldingToPortfolioHolding) : [];
 
   const shortTerm = shortRes ? enrichBackendPicks(shortRes.picks, market) : generateTopPicks(market, "short");
   const longTerm = longRes ? enrichBackendPicks(longRes.picks, market) : generateTopPicks(market, "long");
@@ -87,7 +82,6 @@ async function loadFromBackend(): Promise<DashboardData | null> {
     news,
     sourceLabel: `API backend thật · cập nhật ${new Date(marketRes.timestamp).toLocaleString("vi-VN")}`,
     isLive: true,
-    portfolioIsLive,
   };
 }
 
@@ -109,7 +103,6 @@ function loadFromLocalFallback(): DashboardData {
     news,
     sourceLabel: `${MARKET_SNAPSHOT_META.source} (dự phòng cục bộ, chưa có dữ liệu từ backend) · cập nhật ${new Date(MARKET_SNAPSHOT_META.fetchedAt).toLocaleString("vi-VN")}`,
     isLive: false,
-    portfolioIsLive: false,
   };
 }
 
@@ -128,7 +121,6 @@ async function DashboardContent() {
     news,
     sourceLabel,
     isLive,
-    portfolioIsLive,
   } = data;
 
   return (
@@ -175,7 +167,7 @@ async function DashboardContent() {
 
       <main className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-6 sm:px-8">
         <HeatmapGrid quotes={market} />
-        <PortfolioSection holdings={portfolio} isLive={portfolioIsLive} />
+        <PortfolioSection holdings={portfolio} />
         <TopPicksSection
           shortTerm={shortTerm}
           longTerm={longTerm}

@@ -122,7 +122,7 @@ export interface BackendHolding {
   sector: string;
   shares: number;
   cost_basis_total: number;
-  current_price: number;
+  current_price: number | null;
   history: PricePoint[];
   forecast: PricePoint[];
 }
@@ -202,14 +202,18 @@ export function enrichBackendPicks(
 }
 
 export function backendHoldingToPortfolioHolding(h: BackendHolding): PortfolioHolding {
+  const avgCost = Math.round(h.cost_basis_total / h.shares);
   return {
     symbol: h.symbol,
     name: h.name,
     sector: h.sector,
     shares: h.shares,
     costBasisTotal: h.cost_basis_total,
-    avgCost: Math.round(h.cost_basis_total / h.shares),
-    currentPrice: h.current_price,
+    avgCost,
+    // current_price/history/forecast có thể chưa có ngay sau khi backend vừa thêm 1
+    // holding mới (trước lần push_hourly_data.py kế tiếp) — fallback về giá vốn, PnL = 0,
+    // thay vì NaN/crash.
+    currentPrice: h.current_price ?? avgCost,
     history: h.history,
     forecast: h.forecast,
   };
