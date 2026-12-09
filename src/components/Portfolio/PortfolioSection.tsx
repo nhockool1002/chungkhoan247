@@ -161,9 +161,6 @@ export function PortfolioSection({ holdings }: { holdings: PortfolioHolding[] })
         <h2 id="portfolio-title" className="text-lg font-semibold text-slate-900">
           Danh mục sở hữu
         </h2>
-        <p className="text-sm text-slate-500">
-          Mua thêm mã mới sẽ được thêm qua Backend, không chỉnh trực tiếp ở đây
-        </p>
       </div>
 
       {holdings.length === 0 ? (
