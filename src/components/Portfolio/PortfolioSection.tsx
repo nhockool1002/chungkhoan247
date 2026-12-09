@@ -62,7 +62,13 @@ function HoldingCard({ holding }: { holding: PortfolioHolding }) {
   );
 }
 
-export function PortfolioSection({ holdings }: { holdings: PortfolioHolding[] }) {
+export function PortfolioSection({
+  holdings,
+  isLive,
+}: {
+  holdings: PortfolioHolding[];
+  isLive: boolean;
+}) {
   return (
     <section aria-labelledby="portfolio-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -73,6 +79,18 @@ export function PortfolioSection({ holdings }: { holdings: PortfolioHolding[] })
           Mua thêm mã mới sẽ được thêm qua Backend, không chỉnh trực tiếp ở đây
         </p>
       </div>
+
+      {!isLive && (
+        <div className="flex gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800">
+          <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p>
+            Backend chưa có danh mục sở hữu nào (chưa được thêm thủ công phía backend) —
+            đang hiển thị <strong>dữ liệu dự phòng cục bộ</strong> cho 4 mã KBC/SSI/HVN/SHB,
+            giá cập nhật theo giá thị trường thật nhưng sóng giá history/forecast vẫn là
+            tự tổng hợp cho tới khi backend có dữ liệu thật.
+          </p>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {holdings.map((h) => (
