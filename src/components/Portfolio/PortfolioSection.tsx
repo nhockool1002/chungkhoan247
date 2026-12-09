@@ -1,9 +1,95 @@
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { PortfolioHolding } from "@/types/stock";
 import { PriceWaveChart } from "./PriceWaveChart";
 
 function formatVND(n: number) {
   return `${Math.round(n).toLocaleString("vi-VN")} đ`;
+}
+
+function PortfolioSummaryCard({ holdings }: { holdings: PortfolioHolding[] }) {
+  if (holdings.length === 0) return null;
+
+  const rows = holdings.map((h) => {
+    const marketValue = h.currentPrice * h.shares;
+    const pnl = marketValue - h.costBasisTotal;
+    const pnlPct = h.costBasisTotal > 0 ? (pnl / h.costBasisTotal) * 100 : 0;
+    return { symbol: h.symbol, costBasisTotal: h.costBasisTotal, marketValue, pnl, pnlPct };
+  });
+  const totalCost = rows.reduce((sum, r) => sum + r.costBasisTotal, 0);
+  const totalMarketValue = rows.reduce((sum, r) => sum + r.marketValue, 0);
+  const totalPnl = totalMarketValue - totalCost;
+  const totalPnlPct = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
+  const totalPositive = totalPnl >= 0;
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="flex items-start gap-3">
+          <span className="rounded-lg bg-slate-100 p-2 text-slate-500">
+            <Wallet size={18} aria-hidden="true" />
+          </span>
+          <div>
+            <div className="text-xs text-slate-400">Tổng vốn</div>
+            <div className="text-lg font-semibold text-slate-900">{formatVND(totalCost)}</div>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <span className="rounded-lg bg-slate-100 p-2 text-slate-500">
+            <Wallet size={18} aria-hidden="true" />
+          </span>
+          <div>
+            <div className="text-xs text-slate-400">Giá trị thị trường hiện tại</div>
+            <div className="text-lg font-semibold text-slate-900">
+              {formatVND(totalMarketValue)}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <span
+            className={`rounded-lg p-2 ${
+              totalPositive ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
+            }`}
+          >
+            {totalPositive ? (
+              <TrendingUp size={18} aria-hidden="true" />
+            ) : (
+              <TrendingDown size={18} aria-hidden="true" />
+            )}
+          </span>
+          <div>
+            <div className="text-xs text-slate-400">Tổng lãi/lỗ</div>
+            <div
+              className={`text-lg font-semibold ${
+                totalPositive ? "text-emerald-600" : "text-red-600"
+              }`}
+            >
+              {totalPositive ? "+" : ""}
+              {formatVND(totalPnl)} ({totalPositive ? "+" : ""}
+              {totalPnlPct.toFixed(1)}%)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-3 text-sm">
+        {rows.map((r) => {
+          const positive = r.pnl >= 0;
+          return (
+            <div key={r.symbol} className="flex items-center gap-1.5">
+              <span className="font-semibold text-slate-700">{r.symbol}</span>
+              <span className={positive ? "text-emerald-600" : "text-red-600"}>
+                {positive ? "+" : ""}
+                {formatVND(r.pnl)} ({positive ? "+" : ""}
+                {r.pnlPct.toFixed(1)}%)
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function HoldingCard({ holding }: { holding: PortfolioHolding }) {
@@ -91,6 +177,8 @@ export function PortfolioSection({
           </p>
         </div>
       )}
+
+      <PortfolioSummaryCard holdings={holdings} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         {holdings.map((h) => (
