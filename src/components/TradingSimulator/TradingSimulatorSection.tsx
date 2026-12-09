@@ -36,7 +36,7 @@ function formatVND(n: number) {
 function PnlText({ value, percent }: { value: number; percent?: number }) {
   const positive = value >= 0;
   return (
-    <span className={positive ? "text-emerald-600" : "text-red-600"}>
+    <span className={positive ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}>
       {positive ? "+" : ""}
       {formatVND(value)}
       {percent !== undefined && (
@@ -124,22 +124,22 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
   return (
     <section aria-labelledby="sim-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="sim-title" className="text-lg font-semibold text-slate-900">
+        <h2 id="sim-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
           Giả lập mua / bán cổ phiếu
         </h2>
-        <p className="text-sm text-slate-500">Lưu trên trình duyệt của bạn, không dùng tiền thật</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Lưu trên trình duyệt của bạn, không dùng tiền thật</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4">
-          <h3 className="text-sm font-semibold text-slate-700">Mua cổ phiếu</h3>
+        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Mua cổ phiếu</h3>
 
-          <label className="flex flex-col gap-1 text-sm text-slate-600">
+          <label className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-300">
             Mã cổ phiếu
             <select
               value={symbol}
               onChange={(e) => setSymbol(e.target.value)}
-              className="cursor-pointer rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500"
+              className="cursor-pointer rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               {Object.entries(SECTOR_UNIVERSE)
                 .filter(([sector]) => sector !== ALL_SECTOR)
@@ -157,7 +157,7 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1 text-sm text-slate-600">
+          <label className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-300">
             Số lượng (cp)
             <input
               type="number"
@@ -165,12 +165,12 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
               step={100}
               value={qty}
               onChange={(e) => setQty(Number(e.target.value))}
-              className="rounded-md border border-slate-300 px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500"
+              className="rounded-md border border-slate-300 px-2 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </label>
 
           {selectedQuote && (
-            <div className="rounded-md bg-slate-50 p-2 text-sm text-slate-600">
+            <div className="rounded-md bg-slate-50 p-2 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               Giá hiện tại: <strong>{formatVND(selectedQuote.price)}</strong>
               {selectedQuote.isEstimated && " (ước lượng)"}
               <br />
@@ -183,7 +183,7 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
             type="button"
             onClick={handleBuy}
             disabled={!selectedQuote || !qty || qty <= 0}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700"
           >
             <ShoppingCart size={16} aria-hidden="true" />
             Mua theo giá hiện tại
@@ -191,27 +191,27 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
         </div>
 
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+          <div className="flex flex-wrap gap-4 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
             <div>
-              <div className="text-xs text-slate-400">Lãi/lỗ tạm tính (đang nắm giữ)</div>
+              <div className="text-xs text-slate-400 dark:text-slate-500">Lãi/lỗ tạm tính (đang nắm giữ)</div>
               <PnlText value={unrealizedTotal} />
             </div>
             <div>
-              <div className="text-xs text-slate-400">Lãi/lỗ đã chốt (đã bán)</div>
+              <div className="text-xs text-slate-400 dark:text-slate-500">Lãi/lỗ đã chốt (đã bán)</div>
               <PnlText value={realizedTotal} />
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <h3 className="mb-2 text-sm font-semibold text-slate-700">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
               Đang nắm giữ ({state.positions.length})
             </h3>
             {state.positions.length === 0 ? (
-              <p className="text-sm text-slate-400">Chưa mua mã nào.</p>
+              <p className="text-sm text-slate-400 dark:text-slate-500">Chưa mua mã nào.</p>
             ) : (
               <div className="max-h-64 overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                     <tr>
                       <th className="px-2 py-1.5">Mã</th>
                       <th className="px-2 py-1.5 text-right">SL</th>
@@ -228,8 +228,8 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
                       const pnl = (current - p.buyPrice) * p.qty;
                       const pnlPct = ((current - p.buyPrice) / p.buyPrice) * 100;
                       return (
-                        <tr key={p.id} className="border-t border-slate-100">
-                          <td className="px-2 py-1.5 font-semibold text-slate-900">
+                        <tr key={p.id} className="border-t border-slate-100 dark:border-slate-800">
+                          <td className="px-2 py-1.5 font-semibold text-slate-900 dark:text-slate-100">
                             {p.symbol}
                           </td>
                           <td className="px-2 py-1.5 text-right">{p.qty}</td>
@@ -246,7 +246,7 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
                             <button
                               type="button"
                               onClick={() => handleSell(p.id)}
-                              className="cursor-pointer rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:border-red-300 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500"
+                              className="cursor-pointer rounded-md border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:border-red-300 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 dark:border-slate-700 dark:text-slate-300 dark:hover:border-red-500 dark:hover:text-red-400"
                             >
                               Bán
                             </button>
@@ -260,16 +260,16 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-700">
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Lịch sử đã bán ({state.closed.length})
               </h3>
               {state.closed.length > 0 && (
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex cursor-pointer items-center gap-1 text-xs text-slate-400 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500"
+                  className="flex cursor-pointer items-center gap-1 text-xs text-slate-400 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-500 dark:text-slate-500 dark:hover:text-red-400"
                 >
                   <Trash2 size={13} aria-hidden="true" />
                   Xóa lịch sử
@@ -277,11 +277,11 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
               )}
             </div>
             {state.closed.length === 0 ? (
-              <p className="text-sm text-slate-400">Chưa có giao dịch nào đã chốt.</p>
+              <p className="text-sm text-slate-400 dark:text-slate-500">Chưa có giao dịch nào đã chốt.</p>
             ) : (
               <div className="max-h-56 overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                     <tr>
                       <th className="px-2 py-1.5">Mã</th>
                       <th className="px-2 py-1.5 text-right">SL</th>
@@ -292,8 +292,8 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
                   </thead>
                   <tbody>
                     {state.closed.map((c) => (
-                      <tr key={c.id} className="border-t border-slate-100">
-                        <td className="px-2 py-1.5 font-semibold text-slate-900">
+                      <tr key={c.id} className="border-t border-slate-100 dark:border-slate-800">
+                        <td className="px-2 py-1.5 font-semibold text-slate-900 dark:text-slate-100">
                           {c.symbol}
                         </td>
                         <td className="px-2 py-1.5 text-right">{c.qty}</td>
@@ -316,7 +316,7 @@ export function TradingSimulatorSection({ market }: { market: StockQuote[] }) {
         </div>
       </div>
 
-      <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+      <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
         <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p>
           Đây là mô phỏng giao dịch, <strong>không dùng tiền thật</strong> và không đặt

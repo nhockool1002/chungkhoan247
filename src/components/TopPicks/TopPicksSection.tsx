@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { TopPick } from "@/types/stock";
+import { useIsDark } from "@/hooks/useIsDark";
 
 const CHART_COLORS = [
   "#4f46e5",
@@ -73,26 +74,34 @@ function colorForSector(sector: string): string {
 }
 
 function TopScoreBarChart({ picks }: { picks: TopPick[] }) {
+  const isDark = useIsDark();
+  const tickFill = isDark ? "#94a3b8" : "#64748b";
   const data = [...picks]
     .slice(0, 10)
     .reverse()
     .map((p) => ({ symbol: p.symbol, score: p.score }));
 
   return (
-    <div className="h-64 w-full rounded-lg border border-slate-200 bg-white p-3">
-      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
+    <div className="h-64 w-full rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
         Top 10 theo điểm số
       </p>
       <ResponsiveContainer width="100%" height="88%">
         <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16 }}>
-          <XAxis type="number" domain={[0, "auto"]} tick={{ fontSize: 10, fill: "#64748b" }} />
+          <XAxis type="number" domain={[0, "auto"]} tick={{ fontSize: 10, fill: tickFill }} />
           <YAxis
             type="category"
             dataKey="symbol"
             width={48}
-            tick={{ fontSize: 11, fill: "#334155", fontWeight: 600 }}
+            tick={{ fontSize: 11, fill: isDark ? "#cbd5e1" : "#334155", fontWeight: 600 }}
           />
-          <Tooltip formatter={(v) => [Number(v), "Điểm"]} />
+          <Tooltip
+            formatter={(v) => [Number(v), "Điểm"]}
+            contentStyle={
+              isDark ? { backgroundColor: "#1e293b", border: "1px solid #334155", color: "#e2e8f0" } : undefined
+            }
+            labelStyle={isDark ? { color: "#e2e8f0" } : undefined}
+          />
           <Bar dataKey="score" radius={[0, 4, 4, 0]}>
             {data.map((_, i) => (
               <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
@@ -105,6 +114,7 @@ function TopScoreBarChart({ picks }: { picks: TopPick[] }) {
 }
 
 function SectorDistributionChart({ picks }: { picks: TopPick[] }) {
+  const isDark = useIsDark();
   const data = useMemo(() => {
     const counts = new Map<string, number>();
     for (const p of picks) counts.set(p.sector, (counts.get(p.sector) ?? 0) + 1);
@@ -114,8 +124,8 @@ function SectorDistributionChart({ picks }: { picks: TopPick[] }) {
   }, [picks]);
 
   return (
-    <div className="w-full rounded-lg border border-slate-200 bg-white p-3">
-      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
+    <div className="w-full rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
         Phân bố ngành trong Top 50
       </p>
       <div className="h-56 w-full">
@@ -133,13 +143,19 @@ function SectorDistributionChart({ picks }: { picks: TopPick[] }) {
                 <Cell key={d.sector} fill={colorForSector(d.sector)} />
               ))}
             </Pie>
-            <Tooltip formatter={(v, n) => [`${v} mã`, n]} />
+            <Tooltip
+              formatter={(v, n) => [`${v} mã`, n]}
+              contentStyle={
+                isDark ? { backgroundColor: "#1e293b", border: "1px solid #334155", color: "#e2e8f0" } : undefined
+              }
+              labelStyle={isDark ? { color: "#e2e8f0" } : undefined}
+            />
           </PieChart>
         </ResponsiveContainer>
       </div>
       {/* Chú giải tự dựng, xuống dòng tự do — tránh bị cắt như Legend mặc định của
           recharts khi có nhiều ngành hơn chỗ hiển thị. */}
-      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
         {data.map((d) => (
           <span key={d.sector} className="flex items-center gap-1.5">
             <span
@@ -157,9 +173,9 @@ function SectorDistributionChart({ picks }: { picks: TopPick[] }) {
 
 function PickTable({ picks }: { picks: TopPick[] }) {
   return (
-    <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-200">
+    <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800">
       <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <thead className="sticky top-0 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
           <tr>
             <th className="px-3 py-2">#</th>
             <th className="px-3 py-2">Mã</th>
@@ -170,12 +186,15 @@ function PickTable({ picks }: { picks: TopPick[] }) {
         </thead>
         <tbody>
           {picks.map((p) => (
-            <tr key={p.symbol} className="border-t border-slate-100 odd:bg-white even:bg-slate-50/60">
-              <td className="px-3 py-1.5 text-slate-400">{p.rank}</td>
-              <td className="px-3 py-1.5 font-semibold text-slate-900">{p.symbol}</td>
-              <td className="px-3 py-1.5 text-slate-500">{p.sector}</td>
-              <td className="px-3 py-1.5 text-right font-mono text-slate-700">{p.score}</td>
-              <td className="px-3 py-1.5 text-slate-500">{p.reason}</td>
+            <tr
+              key={p.symbol}
+              className="border-t border-slate-100 odd:bg-white even:bg-slate-50/60 dark:border-slate-800 dark:odd:bg-slate-900 dark:even:bg-slate-900/60"
+            >
+              <td className="px-3 py-1.5 text-slate-400 dark:text-slate-500">{p.rank}</td>
+              <td className="px-3 py-1.5 font-semibold text-slate-900 dark:text-slate-100">{p.symbol}</td>
+              <td className="px-3 py-1.5 text-slate-500 dark:text-slate-400">{p.sector}</td>
+              <td className="px-3 py-1.5 text-right font-mono text-slate-700 dark:text-slate-300">{p.score}</td>
+              <td className="px-3 py-1.5 text-slate-500 dark:text-slate-400">{p.reason}</td>
             </tr>
           ))}
         </tbody>
@@ -202,10 +221,10 @@ export function TopPicksSection({
   return (
     <section aria-labelledby="picks-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="picks-title" className="text-lg font-semibold text-slate-900">
+        <h2 id="picks-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
           Nhận định — Top 50 cổ phiếu
         </h2>
-        <p className="text-sm text-slate-500">Tổng hợp lại mỗi giờ</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Tổng hợp lại mỗi giờ</p>
       </div>
 
       <div role="tablist" aria-label="Khung thời gian đầu tư" className="flex gap-2">
@@ -224,7 +243,7 @@ export function TopPicksSection({
             className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
               tab === key
                 ? "bg-indigo-600 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             }`}
           >
             {label}
@@ -240,20 +259,20 @@ export function TopPicksSection({
       <PickTable picks={picks} />
 
       <div>
-        <h3 className="mb-2 text-sm font-semibold text-slate-700">
+        <h3 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
           Cổ phiếu giá thấp đáng cân nhắc (dưới 40.000đ/cp)
         </h3>
         {lowPricePicks.length > 0 ? (
           <PickTable picks={lowPricePicks} />
         ) : (
-          <p className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-400">
+          <p className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500">
             Hiện không có mã nào dưới 40.000đ/cp lọt vào danh sách xếp hạng{" "}
             {tab === "short" ? "ngắn hạn" : "dài hạn"}.
           </p>
         )}
       </div>
 
-      <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+      <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
         <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p>
           Danh sách và lý do do hệ thống tự động tổng hợp dựa trên số liệu thị trường,

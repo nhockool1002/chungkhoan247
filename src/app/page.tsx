@@ -6,6 +6,7 @@ import { PortfolioSection } from "@/components/Portfolio/PortfolioSection";
 import { TopPicksSection } from "@/components/TopPicks/TopPicksSection";
 import { NewsSection } from "@/components/News/NewsSection";
 import { TradingSimulatorSection } from "@/components/TradingSimulator/TradingSimulatorSection";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   MARKET_SNAPSHOT_META,
   filterLowPricePicksFrom,
@@ -124,28 +125,33 @@ async function DashboardContent() {
   } = data;
 
   return (
-    <div className="min-h-full bg-slate-50">
-      <header className="border-b border-slate-200 bg-white px-4 py-4 sm:px-8">
+    <div className="min-h-full bg-slate-50 dark:bg-slate-950">
+      <header className="border-b border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Chứng Khoán 247</h1>
-            <p className="text-sm text-slate-500">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Chứng Khoán 247</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Dashboard theo dõi thị trường VN · cập nhật mỗi giờ trong phiên giao dịch
             </p>
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              isLive ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
-            }`}
-            title={sourceLabel}
-          >
-            {isLive ? "DỮ LIỆU THẬT · API backend" : "DỮ LIỆU DỰ PHÒNG (CỤC BỘ)"} · {sourceLabel}
-          </span>
+          <div className="flex items-center gap-3">
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                isLive
+                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
+                  : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+              }`}
+              title={sourceLabel}
+            >
+              {isLive ? "DỮ LIỆU THẬT · API backend" : "DỮ LIỆU DỰ PHÒNG (CỤC BỘ)"} · {sourceLabel}
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-7xl items-start gap-2 px-4 pt-4 text-sm text-slate-600 sm:px-8">
-        <TriangleAlert size={16} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
+      <div className="mx-auto flex max-w-7xl items-start gap-2 px-4 pt-4 text-sm text-slate-600 dark:text-slate-300 sm:px-8">
+        <TriangleAlert size={16} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         {isLive ? (
           <p>
             Giá/khối lượng/vốn hóa/nhận định/tin tức lấy từ <strong>API backend thật</strong>{" "}
@@ -178,7 +184,7 @@ async function DashboardContent() {
         <NewsSection items={news} />
       </main>
 
-      <footer className="border-t border-slate-200 px-4 py-6 text-center text-xs text-slate-400 sm:px-8">
+      <footer className="border-t border-slate-200 px-4 py-6 text-center text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500 sm:px-8">
         Chứng Khoán 247 · Dashboard cá nhân · Dữ liệu cập nhật theo giờ giao dịch HOSE/HNX
       </footer>
     </div>
@@ -187,14 +193,14 @@ async function DashboardContent() {
 
 function DashboardSkeleton() {
   return (
-    <div className="min-h-full bg-slate-50">
-      <div className="border-b border-slate-200 bg-white px-4 py-4 sm:px-8">
-        <div className="mx-auto h-10 max-w-7xl animate-pulse rounded-md bg-slate-200" />
+    <div className="min-h-full bg-slate-50 dark:bg-slate-950">
+      <div className="border-b border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900 sm:px-8">
+        <div className="mx-auto h-10 max-w-7xl animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
       </div>
       <main className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-6 sm:px-8">
-        <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
-        <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
-        <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
+        <div className="h-96 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+        <div className="h-64 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+        <div className="h-64 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
       </main>
     </div>
   );

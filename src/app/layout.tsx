@@ -17,13 +17,20 @@ export const metadata: Metadata = {
   description: "Dashboard theo dõi thị trường chứng khoán Việt Nam theo giờ",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('chungkhoa247-theme');if(t!=='light'){document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        {/* Chạy trước hydrate để tránh FOUC: mặc định dark khi chưa có lựa chọn lưu. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-white dark:bg-slate-950">{children}</body>
     </html>
   );
 }
