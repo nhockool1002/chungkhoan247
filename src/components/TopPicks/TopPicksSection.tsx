@@ -92,7 +92,7 @@ function TopScoreBarChart({ picks }: { picks: TopPick[] }) {
             width={48}
             tick={{ fontSize: 11, fill: "#334155", fontWeight: 600 }}
           />
-          <Tooltip formatter={(v: number) => [v, "Điểm"]} />
+          <Tooltip formatter={(v) => [Number(v), "Điểm"]} />
           <Bar dataKey="score" radius={[0, 4, 4, 0]}>
             {data.map((_, i) => (
               <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
@@ -133,7 +133,7 @@ function SectorDistributionChart({ picks }: { picks: TopPick[] }) {
                 <Cell key={d.sector} fill={colorForSector(d.sector)} />
               ))}
             </Pie>
-            <Tooltip formatter={(v: number, n: string) => [`${v} mã`, n]} />
+            <Tooltip formatter={(v, n) => [`${v} mã`, n]} />
           </PieChart>
         </ResponsiveContainer>
       </div>

@@ -43,11 +43,11 @@ export function PriceWaveChart({ history, forecast }: Props) {
             domain={["auto", "auto"]}
           />
           <Tooltip
-            formatter={(value: number, name: string) => [
-              `${value.toLocaleString("vi-VN")} đ`,
+            formatter={(value, name) => [
+              `${Number(value).toLocaleString("vi-VN")} đ`,
               name === "actual" ? "Thực tế" : "Dự đoán",
             ]}
-            labelFormatter={(label: string) => `Ngày ${label}`}
+            labelFormatter={(label) => `Ngày ${label}`}
           />
           <Legend
             formatter={(value: string) => (value === "actual" ? "Thực tế" : "Dự đoán (2 tuần)")}
