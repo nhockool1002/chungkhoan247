@@ -27,6 +27,13 @@ import {
 } from "@/lib/backendClient";
 import { NewsItem, PortfolioHolding, StockQuote, TopPick } from "@/types/stock";
 
+// Luôn format theo giờ Việt Nam (GMT+7) bất kể server chạy ở múi giờ nào (Vercel chạy
+// UTC) — không dùng toLocaleString() không truyền timeZone, vì nó lấy múi giờ của máy
+// chủ, không phải giờ VN.
+function formatVNTime(iso: string): string {
+  return new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+}
+
 interface DashboardData {
   market: StockQuote[];
   portfolio: PortfolioHolding[];
@@ -35,7 +42,8 @@ interface DashboardData {
   shortTermLowPrice: TopPick[];
   longTermLowPrice: TopPick[];
   news: NewsItem[];
-  sourceLabel: string;
+  sourceDetail: string;
+  updatedAtLabel: string;
   isLive: boolean;
 }
 
@@ -81,7 +89,8 @@ async function loadFromBackend(): Promise<DashboardData | null> {
     shortTermLowPrice,
     longTermLowPrice,
     news,
-    sourceLabel: `API backend thật · cập nhật ${new Date(marketRes.timestamp).toLocaleString("vi-VN")}`,
+    sourceDetail: "API backend thật (dev1002-api-center)",
+    updatedAtLabel: formatVNTime(marketRes.timestamp),
     isLive: true,
   };
 }
@@ -102,7 +111,8 @@ function loadFromLocalFallback(): DashboardData {
     shortTermLowPrice,
     longTermLowPrice,
     news,
-    sourceLabel: `${MARKET_SNAPSHOT_META.source} (dự phòng cục bộ, chưa có dữ liệu từ backend) · cập nhật ${new Date(MARKET_SNAPSHOT_META.fetchedAt).toLocaleString("vi-VN")}`,
+    sourceDetail: `${MARKET_SNAPSHOT_META.source} (dự phòng cục bộ, chưa có dữ liệu từ backend)`,
+    updatedAtLabel: formatVNTime(MARKET_SNAPSHOT_META.fetchedAt),
     isLive: false,
   };
 }
@@ -120,7 +130,8 @@ async function DashboardContent() {
     shortTermLowPrice,
     longTermLowPrice,
     news,
-    sourceLabel,
+    sourceDetail,
+    updatedAtLabel,
     isLive,
   } = data;
 
@@ -141,9 +152,9 @@ async function DashboardContent() {
                   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
                   : "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
               }`}
-              title={sourceLabel}
+              title={sourceDetail}
             >
-              {isLive ? "DỮ LIỆU THẬT · API backend" : "DỮ LIỆU DỰ PHÒNG (CỤC BỘ)"} · {sourceLabel}
+              {isLive ? "DỮ LIỆU THẬT" : "DỮ LIỆU DỰ PHÒNG (CỤC BỘ)"} · cập nhật {updatedAtLabel}
             </span>
             <ThemeToggle />
           </div>
